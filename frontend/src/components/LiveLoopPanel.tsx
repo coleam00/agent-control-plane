@@ -34,6 +34,34 @@ export function LiveLoopPanel({
 
   return (
     <div className="panel">
+      <style>{`
+        .status-icon {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex: 0 0 auto;
+          width: 16px;
+          height: 16px;
+          margin-right: 8px;
+          font-size: 12px;
+          line-height: 1;
+        }
+        .status-icon.running { color: #3b82f6; }
+        .status-icon.completed { color: #22c55e; }
+        .status-icon.failed { color: #ef4444; }
+        .status-dot {
+          display: inline-block;
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: currentColor;
+          animation: acp-status-pulse 1.4s ease-in-out infinite;
+        }
+        @keyframes acp-status-pulse {
+          0%, 100% { opacity: 1; transform: scale(1); }
+          50% { opacity: 0.35; transform: scale(0.75); }
+        }
+      `}</style>
       <div className="panel-head">
         <div>
           <div className="goal">{loop.goal}</div>
@@ -115,6 +143,7 @@ function OrchestratedView({ runs }: { runs: Run[] }) {
               <ul className="workers">
                 {workers.map((w) => (
                   <li key={w.id} className={`worker ${w.status}`}>
+                    <StatusIcon status={w.status} />
                     <span className="badge worker">worker</span>
                     <span className="worker-task">{w.task}</span>
                     <span className="run-cost">{tokens(w)}</span>
@@ -135,6 +164,7 @@ function FlatView({ runs }: { runs: Run[] }) {
     <ol className="run-list">
       {runs.map((r) => (
         <li key={r.id} className={`run ${r.status}`}>
+          <StatusIcon status={r.status} />
           <span className="run-iter">#{r.iteration}</span>
           <span className="run-output">
             {(r.output ?? "").replace(/LOOP_STATUS:.*/i, "").trim().slice(0, 220) ||
@@ -150,6 +180,22 @@ function FlatView({ runs }: { runs: Run[] }) {
 function tokens(r: Run): string {
   if (r.input_tokens == null && r.output_tokens == null) return "-";
   return `${r.input_tokens ?? 0}/${r.output_tokens ?? 0} tok`;
+}
+
+function StatusIcon({ status }: { status: Run["status"] }) {
+  if (status === "running") {
+    return (
+      <span className="status-icon running" title="running">
+        <span className="status-dot" />
+      </span>
+    );
+  }
+  if (status === "completed") {
+    return (
+      <span className="status-icon completed" title="completed">✓</span>
+    );
+  }
+  return <span className="status-icon failed" title="failed">✕</span>;
 }
 
 function StatusPill({ status }: { status: Loop["status"] }) {

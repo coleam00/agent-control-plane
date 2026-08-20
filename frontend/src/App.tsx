@@ -44,6 +44,9 @@ export function App() {
     (sum, r) => sum + (r.input_tokens ?? 0) + (r.output_tokens ?? 0),
     0,
   );
+  // Metered providers report a real per-run cost; flat-rate providers are 0.
+  const totalCost = runs.reduce((sum, r) => sum + (r.cost_usd ?? 0), 0);
+  const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
   return (
     <div className="app">
@@ -58,6 +61,9 @@ export function App() {
           <Stat label="Loops" value={String(loops.length)} />
           <Stat label="Runs" value={String(runs.length)} />
           <Stat label="Total tokens" value={totalTokens.toLocaleString()} />
+          {totalCost > 0 && (
+            <Stat label="Total cost" value={usd.format(totalCost)} />
+          )}
         </div>
       </header>
 
